@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pt-br"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TaskFlow | Gestão de tarefas</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body><div class="shell">
+<header class="topbar"><a class="brand" href="/"><span class="logo">✓</span><span>TaskFlow<small>ORGANIZE. PRIORIZE. CONCLUA.</small></span></a><span class="user-chip">● Painel pessoal</span></header>
+<main>
+<section class="hero"><div><p class="eyebrow">SEU ESPAÇO DE PRODUTIVIDADE</p><h1>Transforme planos<br><em>em progresso.</em></h1><p class="sub">Organize suas tarefas, acompanhe prioridades e mantenha o foco no que importa.</p></div><div class="hero-mark">TF<span>✦</span></div></section>
+<section class="stats">
+<div class="stat"><span>Total de tarefas</span><strong>{{ stats.total }}</strong><small>Registradas no TaskFlow</small></div>
+<div class="stat"><span>Pendentes</span><strong>{{ stats.pending }}</strong><small>Aguardando início</small></div>
+<div class="stat"><span>Em andamento</span><strong>{{ stats.doing }}</strong><small>Em execução</small></div>
+<div class="stat"><span>Concluídas</span><strong>{{ stats.done }}</strong><small>Finalizadas</small></div>
+</section>
+<div class="content-grid">
+<section class="panel create-panel"><div class="panel-heading"><div><p class="eyebrow">NOVA ATIVIDADE</p><h2>Adicionar tarefa</h2></div><span class="plus">＋</span></div>
+<form method="post" action="/tasks" class="task-form">
+<label>Título da tarefa<input name="title" maxlength="120" placeholder="Ex.: Preparar apresentação" required></label>
+<label>Descrição<textarea name="description" rows="3" placeholder="Adicione detalhes (opcional)"></textarea></label>
+<div class="form-row"><label>Prioridade<select name="priority"><option>Baixa</option><option selected>Média</option><option>Alta</option></select></label>
+<label>Prazo<input type="date" name="due_date"></label></div>
+<button class="primary" type="submit">＋ Criar tarefa</button></form></section>
+<section class="panel list-panel"><div class="panel-heading"><div><p class="eyebrow">VISÃO GERAL</p><h2>Minhas tarefas <span class="count">{{ tasks|length }}</span></h2></div></div>
+<form class="filters" method="get"><input name="q" value="{{ q }}" placeholder="⌕ Buscar tarefa...">
+<select name="status"><option value="">Todos os status</option>{% for s in ['Pendente','Em andamento','Concluída'] %}<option {{ 'selected' if selected_status==s }}>{{ s }}</option>{% endfor %}</select>
+<select name="priority"><option value="">Prioridades</option>{% for p in ['Alta','Média','Baixa'] %}<option {{ 'selected' if selected_priority==p }}>{{ p }}</option>{% endfor %}</select><button class="filter-btn">Filtrar</button></form>
+<div class="task-list">{% for task in tasks %}
+<article class="task"><div class="task-main"><span class="priority p-{{ task.priority|lower|replace('é','e') }}">{{ task.priority }}</span><h3>{{ task.title }}</h3>{% if task.description %}<p>{{ task.description }}</p>{% endif %}<small>{% if task.due_date %}Prazo: {{ task.due_date }} · {% endif %}Criada em {{ task.created_at[:10] }}</small></div>
+<div class="task-actions"><form method="post" action="/tasks/{{ task.id }}/update"><select name="status" aria-label="Status da tarefa" onchange="this.form.submit()">{% for s in ['Pendente','Em andamento','Concluída'] %}<option {{ 'selected' if task.status==s }}>{{ s }}</option>{% endfor %}</select></form><form method="post" action="/tasks/{{ task.id }}/delete" onsubmit="return confirm('Remover esta tarefa?')"><button class="delete" title="Excluir tarefa" aria-label="Excluir tarefa">×</button></form></div></article>
+{% else %}<div class="empty"><span>✧</span><h3>Nenhuma tarefa encontrada</h3><p>Adicione uma tarefa ou ajuste os filtros.</p></div>{% endfor %}</div></section></div>
+{% with messages=get_flashed_messages(with_categories=true) %}{% if messages %}<div class="toast-wrap">{% for category,message in messages %}<div class="toast {{ category }}">{{ message }}</div>{% endfor %}</div>{% endif %}{% endwith %}
+</main><footer>TaskFlow · Protótipo acadêmico de Arquitetura de Software <span>Spec-Driven Development</span></footer></div></body></html>
